@@ -11,8 +11,7 @@ This Skill starts from **basic templates only**. It does **not** bundle any preb
 
 | Template | Description |
 |---|---|
-| `assets/template.pet` | Blank `.pet` template: 33,831 bytes, SHA-256 `e31046a177aae2096efabf0f965cb79acedfb3c3d5602842d90e605f1e25b595`. Opens as a blank white canvas with 0 activities; after adding the first activity, the drawing frame, red title, title block, and time scale appear. Start date is 2030-01-01; title-block placeholders are `某某/学号（待填）/待填写`. Keeps four resource definitions: earthwork (100 m³), concrete, mortar (100 m³), formwork (10 m²), rebar (t). |
-| `assets/reference/reference_project.pet` | Minimal one-activity starter template (`施工准备`, 10 days, 2030-01-01 to 2030-01-10). Useful as a starting point or for verifying that the launch/export/pagination pipeline works on your machine. |
+| `assets/template.pet` | Minimal one-activity starter template: 35,798 bytes, SHA-256 `66add248da237ab11c2d7b0b01350abe9805cb5d480237cf84d26ea93ecfb320`. Starts from 2030-01-01 to 2030-01-10 with one activity (`施工准备`, 10 days). Edit or delete this activity, then add your own activities, logic, and resources in Menglong. Title-block placeholders are `某某/学号（待填）/待填写`; keeps four resource definitions: earthwork (100 m³), concrete, mortar (100 m³), formwork (10 m²), rebar (t). Useful as a starting point and for verifying that the launch/export/pagination pipeline works on your machine. |
 
 The diagram is always drawn and exported by the real Menglong software (梦龙网络计划软件, `PertWin.exe`). The scripts only launch PertWin, automate "存为EMF文件" (Save as EMF), rasterise the EMF, and paginate it into A3 pages.
 
@@ -31,9 +30,7 @@ menglong-a3-network-diagram/
 ├── requirements.txt
 ├── config.example.json
 ├── assets/
-│   ├── template.pet                   # Blank .pet template (start 2030-01-01, 0 activities)
-│   └── reference/
-│       └── reference_project.pet      # Minimal one-activity starter template (施工准备, 10 days)
+│   └── template.pet                   # Minimal one-activity starter template (施工准备, 10 days, start 2030-01-01)
 └── scripts/
     ├── launch_menglong.py             # Find and launch PertWin.exe (MrUse.dll in-memory compatibility patch + cleanup on failure)
     ├── frida_patch_pert.js            # In-memory compatibility patch script for MrUse.dll
@@ -49,17 +46,15 @@ menglong-a3-network-diagram/
 # 1) Install dependencies (first run only)
 python -m pip install -r requirements.txt
 
-# 2) Copy a basic template to your work file and draw in Menglong
+# 2) Copy the basic template to your work file and draw in Menglong
 Copy-Item "assets/template.pet" "work/filled.pet"
 python -X utf8 scripts/launch_menglong.py --pet "work/filled.pet" --json
-# Alternatively start from the one-activity starter:
-# Copy-Item "assets/reference/reference_project.pet" "work/filled.pet"
 
 # After drawing and saving in Menglong, export A3 deliverables in one command
 python -X utf8 scripts/run_pipeline.py --pet "work/filled.pet" --out-dir "out/final" --pages auto --json
 
-# Optional: verify the pipeline end-to-end with the one-activity starter (1 page)
-python -X utf8 scripts/run_pipeline.py --pet "assets/reference/reference_project.pet" --out-dir "out/ref_check" --pages 1 --json
+# Optional: verify the pipeline end-to-end directly with the bundled template (1 page)
+python -X utf8 scripts/run_pipeline.py --pet "assets/template.pet" --out-dir "out/ref_check" --pages 1 --json
 ```
 
 - `run_pipeline.py --pet` opens the `.pet` in real Menglong, exports the EMF, then builds the A3 PDF, long-page PDF, and previews.
@@ -72,9 +67,9 @@ python -X utf8 scripts/run_pipeline.py --pet "assets/reference/reference_project
 
 ## 5. Drawing in Menglong
 
-### 5.1 Blank Template Notes
+### 5.1 Template Notes
 
-- `assets/template.pet` opens with 0 activities as a white canvas; after adding the first activity, the drawing frame, red title, title block, and time scale appear.
+- `assets/template.pet` starts with one activity (`施工准备`, 10 days, 2030-01-01 to 2030-01-10); the drawing frame, red title, title block, and time scale are already set up. Edit or delete that activity, then add your own activities, logic, and resources.
 - The template keeps four resource definitions (earthwork/concrete/mortar/formwork/rebar) and title-block placeholders. Start date is 2030-01-01; change it in Project Properties for your own design.
 
 ### 5.2 Entering Activities, Logic, and Resources

@@ -6,8 +6,7 @@ This Skill helps you build a Menglong PERT time-scaled network diagram **from sc
 
 | File | Description |
 |---|---|
-| `assets/template.pet` | Blank `.pet` template: 33,831 bytes, SHA-256 `e31046a177aae2096efabf0f965cb79acedfb3c3d5602842d90e605f1e25b595`. Opens as a blank white canvas with 0 activities; after adding the first activity, the drawing frame, red title, title block, and time scale appear. Start date 2030-01-01; placeholders `某某/学号（待填）/待填写`; includes four resource definitions (earthwork, concrete/mortar, formwork, rebar). |
-| `assets/reference/reference_project.pet` | Minimal one-activity starter template (`施工准备`, 10 days, 2030-01-01 to 2030-01-10), useful as a starting point or for verifying that the launch/export/pagination pipeline works on your machine. |
+| `assets/template.pet` | Minimal one-activity starter template: 35,798 bytes, SHA-256 `66add248da237ab11c2d7b0b01350abe9805cb5d480237cf84d26ea93ecfb320`. Starts from 2030-01-01 to 2030-01-10 with one activity (`施工准备`, 10 days). Edit or delete it, then add your own activities, logic, and resources in Menglong. Placeholders `某某/学号（待填）/待填写`; includes four resource definitions (earthwork, concrete/mortar, formwork, rebar). Useful as a starting point and for verifying that the launch/export/pagination pipeline works on your machine. |
 
 ## Quick Start
 
@@ -15,17 +14,15 @@ This Skill helps you build a Menglong PERT time-scaled network diagram **from sc
 # 1) Install dependencies (first run only)
 python -m pip install -r requirements.txt
 
-# 2) Copy a basic template to your work file and draw in Menglong
+# 2) Copy the basic template to your work file and draw in Menglong
 Copy-Item "assets/template.pet" "work/filled.pet"
 python -X utf8 scripts/launch_menglong.py --pet "work/filled.pet" --json
-# Or start from the one-activity starter:
-# Copy-Item "assets/reference/reference_project.pet" "work/filled.pet"
 
 # 3) After drawing and saving in Menglong, export A3 deliverables in one command
 python -X utf8 scripts/run_pipeline.py --pet "work/filled.pet" --out-dir "out/final" --pages auto --json
 
-# Optional: verify the pipeline with the one-activity starter (1 page)
-python -X utf8 scripts/run_pipeline.py --pet "assets/reference/reference_project.pet" --out-dir "out/ref_check" --pages 1 --json
+# Optional: verify the pipeline directly with the bundled template (1 page)
+python -X utf8 scripts/run_pipeline.py --pet "assets/template.pet" --out-dir "out/ref_check" --pages 1 --json
 ```
 
 If you exported the EMF manually in Menglong (`文件 → 存为EMF文件` / File → Save as EMF), paginate it without relaunching Menglong:
@@ -63,9 +60,7 @@ python -X utf8 scripts/run_pipeline.py --emf "out/final/menglong.emf" --out-dir 
 menglong-a3-network-diagram/
 ├── SKILL.md / README.md / requirements.txt / config.example.json
 ├── assets/
-│   ├── template.pet                   # Blank template (2030-01-01, 0 activities)
-│   └── reference/
-│       └── reference_project.pet      # Minimal one-activity starter template (10 days)
+│   └── template.pet                   # Minimal one-activity starter template (施工准备, 10 days, start 2030-01-01)
 └── scripts/
     ├── launch_menglong.py             # Launch PertWin (with in-memory compatibility patch and cleanup on failure)
     ├── frida_patch_pert.js            # MrUse.dll in-memory compatibility patch script
