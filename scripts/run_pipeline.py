@@ -112,6 +112,8 @@ def main(argv=None) -> int:
         hwnd = (lj or {}).get("main_hwnd")
         try:
             if not lj or not hwnd:
+                if lj and lj.get("message"):
+                    raise RuntimeError(lj["message"])
                 raise RuntimeError("Menglong did not start properly (no visible PERT main window).")
             exp_cmd = [sys.executable, "-X", "utf8", str(HERE / "export_emf.py"),
                        "--out", str(emf), "--overwrite", "--hwnd", str(hwnd),

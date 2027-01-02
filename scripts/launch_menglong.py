@@ -179,8 +179,10 @@ def find_exe(explicit: str | None) -> str:
         found.sort(key=lambda s: (0 if ("梦龙" in s or "menglong" in s.lower()) else 1, len(s)))
         return found[0]
     raise FileNotFoundError(
-        "PertWin.exe not found. Pass --exe, set MENGLONG_EXE, or create config.json "
-        "with {\"menglong_exe\": \"...\"} in the skill root."
+        "Menglong PERT (PertWin.exe) was not found on this computer. "
+        "Please install Menglong network planning software (梦龙网络计划/PERT) first; "
+        "if it is already installed, pass --exe \"<install dir>\\PertWin.exe\", set MENGLONG_EXE, "
+        "or create config.json with {\"menglong_exe\": \"...\"} in the skill root."
     )
 
 
@@ -256,12 +258,37 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--pet", type=Path, help="Project .pet file to open")
     ap.add_argument("--exe", default=None, help="Path to PertWin.exe")
+    ap.add_argument("--check", action="store_true", help="Only check whether Menglong (PertWin.exe) is installed/found, then exit")
     ap.add_argument("--no-patch", action="store_true", help="Do not apply the in-memory compatibility patch")
     ap.add_argument("--wait", type=float, default=3.0, help="Seconds to wait after resuming (default 3)")
     ap.add_argument("--json", action="store_true", help="Print machine-readable JSON")
     args = ap.parse_args(argv)
 
-    exe = find_exe(args.exe)
+    if args.check:
+        try:
+            found_exe = find_exe(args.exe)
+        except FileNotFoundError as e:
+            if args.json:
+                print(json.dumps({"ok": False, "error": "menglong_not_found", "install_required": True,
+                                  "message": str(e)}, ensure_ascii=False))
+            else:
+                print(f"[ERROR] {e}", flush=True)
+            return 1
+        if args.json:
+            print(json.dumps({"ok": True, "exe": found_exe}, ensure_ascii=False))
+        else:
+            print(f"[OK] Menglong found: {found_exe}", flush=True)
+        return 0
+
+    try:
+        exe = find_exe(args.exe)
+    except FileNotFoundError as e:
+        if args.json:
+            print(json.dumps({"ok": False, "error": "menglong_not_found", "install_required": True,
+                              "message": str(e)}, ensure_ascii=False))
+        else:
+            print(f"[ERROR] {e}", flush=True)
+        return 1
     pet = str(args.pet.resolve()) if args.pet else None
     if pet and not Path(pet).exists():
         raise FileNotFoundError(pet)

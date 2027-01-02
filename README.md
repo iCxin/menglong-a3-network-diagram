@@ -2,15 +2,31 @@
 
 This Skill helps you build a Menglong PERT time-scaled network diagram **from scratch** and export it to A3 landscape PDF pages, a long-page PDF, previews, and an EMF source file using real Menglong software.
 
-**No prebuilt projects, finished network diagrams, reports, workbooks, or other completed deliverables are bundled.** Only two basic templates are included:
+**No prebuilt projects, finished network diagrams, reports, workbooks, or other completed deliverables are bundled.** Only one basic starter template is included:
 
 | File | Description |
 |---|---|
 | `assets/template.pet` | Minimal one-activity starter template: 35,798 bytes, SHA-256 `66add248da237ab11c2d7b0b01350abe9805cb5d480237cf84d26ea93ecfb320`. Starts from 2030-01-01 to 2030-01-10 with one activity (`施工准备`, 10 days). Edit or delete it, then add your own activities, logic, and resources in Menglong. Placeholders `某某/学号（待填）/待填写`; includes four resource definitions (earthwork, concrete/mortar, formwork, rebar). Useful as a starting point and for verifying that the launch/export/pagination pipeline works on your machine. |
 
+## Before You Start
+
+1. **Check that Menglong is installed.** Run:
+   ```powershell
+   python -X utf8 scripts/launch_menglong.py --check --json
+   ```
+   If it reports `{"ok": false, "error": "menglong_not_found", ...}`, stop and remind the user to install Menglong network planning software (梦龙网络计划/PERT) first; if it is already installed, ask for the installation path and pass it via `--exe`, `MENGLONG_EXE`, or `config.json`. Do not fabricate outputs.
+2. **Collect missing required information before generating.** If the user has not provided any of the following, ask for it and wait for the reply (do not guess or use placeholders):
+   - student ID (学号), name, class, college, supervisor, and other required title-block/cover fields;
+   - course design task book / assignment (课程设计任务书);
+   - project-related materials (工程相关材料): project overview, work breakdown/divisions, quantities, construction methods, duration/milestones, resource data, drawings/descriptions, required output formats;
+   - whether to use the bundled one-activity template or a user-provided `.pet`/template.
+
 ## Quick Start
 
 ```powershell
+# 0) Check Menglong installation (if missing, remind the user to install Menglong first)
+python -X utf8 scripts/launch_menglong.py --check --json
+
 # 1) Install dependencies (first run only)
 python -m pip install -r requirements.txt
 
